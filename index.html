@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1020"><link rel="manifest" href="./manifest.json">
+<title>GymFlow — Cloud Gym Management</title>
+<style>
+:root{--bg:#090d18;--panel:#111827;--line:#263247;--text:#edf2ff;--muted:#93a2bd;--blue:#4f8cff;--cyan:#42d7e8;--green:#32d296;--red:#ff667d;--amber:#ffbf5a}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 85% -10%,#1c3158 0,transparent 35%),var(--bg);color:var(--text);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+button,input,select{font:inherit}button{cursor:pointer;border:0;border-radius:11px;padding:10px 14px;background:var(--blue);color:white;font-weight:650}button:disabled{opacity:.5;cursor:not-allowed}button.secondary{background:#202c42;color:#dce7ff;border:1px solid var(--line)}button.danger{background:#492333;color:#ffb4c0}
+.top{position:sticky;top:0;z-index:5;background:#0b1020ed;backdrop-filter:blur(16px);border-bottom:1px solid var(--line);padding:13px 16px;display:flex;align-items:center;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:10px;font-weight:850;font-size:19px}.logo{width:34px;height:34px;border-radius:11px;background:linear-gradient(135deg,var(--blue),var(--cyan));display:grid;place-items:center;color:#06101e;font-weight:950}
+.wrap{max-width:1100px;margin:auto;padding:20px 16px 90px}.welcome{display:flex;justify-content:space-between;align-items:end;gap:12px;margin:7px 0 18px}.eyebrow{color:var(--cyan);font-size:11px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase}h1{font-size:27px;line-height:1.1;margin:5px 0}h2{font-size:17px;margin:0 0 13px}.muted{color:var(--muted)}.small{font-size:12px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:11px}.card{background:linear-gradient(145deg,#141e30,#101725);border:1px solid var(--line);border-radius:17px;padding:15px}.stat-label{font-size:12px;color:var(--muted)}.stat{font-size:26px;font-weight:800;margin:6px 0}.stat-foot{font-size:11px;color:var(--green)}
+.grid{display:grid;grid-template-columns:1.25fr .75fr;gap:14px;margin-top:14px}.section{margin-top:20px}.section-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}.actions{display:flex;gap:8px;flex-wrap:wrap}.list{display:grid;gap:8px}.item{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#0e1625;border:1px solid #202c40;border-radius:12px;padding:11px}.avatar{width:36px;height:36px;border-radius:12px;background:#243d66;color:#b9d4ff;display:grid;place-items:center;font-weight:800}.person{display:flex;align-items:center;gap:10px;min-width:0}.person strong{display:block}.pill{font-size:11px;padding:4px 8px;border-radius:99px;background:#1c3a35;color:#78edc0;white-space:nowrap}.pill.expired{background:#43222d;color:#ff9cac}.pill.soon{background:#44351f;color:#ffd18a}
+.nav{position:fixed;bottom:0;left:0;right:0;z-index:6;background:#0c1322ed;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:8px 5px calc(8px + env(safe-area-inset-bottom));backdrop-filter:blur(16px)}.nav button{background:none;color:var(--muted);padding:7px 10px;font-size:11px;display:grid;gap:3px;justify-items:center}.nav button.active{color:#83b2ff}.nav b{font-size:17px}
+input,select{width:100%;padding:11px 12px;background:#0a1220;color:var(--text);border:1px solid #2a3850;border-radius:10px;outline:none}input:focus,select:focus{border-color:var(--blue)}label{font-size:12px;color:var(--muted);display:block;margin:10px 0 5px}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.tablewrap{overflow:auto}.table{width:100%;border-collapse:collapse;min-width:650px}.table th,.table td{text-align:left;padding:12px 9px;border-bottom:1px solid #253148;font-size:13px}.table th{color:var(--muted);font-weight:600}.empty{text-align:center;padding:28px;color:var(--muted)}
+.modal{position:fixed;inset:0;background:#0009;z-index:20;display:none;align-items:end;justify-content:center;padding:12px}.modal.show{display:flex}.sheet{background:#121c2d;border:1px solid #31405a;border-radius:20px;padding:18px;width:min(100%,520px);max-height:90vh;overflow:auto}.sheethead{display:flex;justify-content:space-between;align-items:center}
+.auth-gate{min-height:100vh;display:grid;place-items:center;padding:22px}.auth-card{width:min(100%,430px);background:linear-gradient(145deg,#141e30,#101725);border:1px solid var(--line);border-radius:22px;padding:24px}.toast{position:fixed;top:70px;left:50%;transform:translateX(-50%);background:#1d3c35;border:1px solid #2c765f;color:#b5ffdf;padding:10px 14px;border-radius:12px;z-index:30;display:none}
+@media(max-width:720px){.stats{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}.welcome{align-items:start;flex-direction:column}.stat{font-size:23px}}
+</style></head><body>
+<div id="authGate" class="auth-gate"><div class="auth-card"><div class="brand"><div class="logo">G</div>GymFlow</div><div class="eyebrow" style="margin-top:24px">SECURE OWNER ACCESS</div><h1>Welcome back</h1><p class="muted small">Sign in to access your cloud gym workspace.</p><form id="loginForm"><label>Email</label><input id="email" type="email" autocomplete="username" required><label>Password</label><input id="password" type="password" autocomplete="current-password" required><button id="loginBtn" style="width:100%;margin-top:16px">Sign in</button></form><p id="authMsg" class="muted small"></p><p class="muted small">Owner accounts are created by the administrator in Supabase.</p></div></div>
+<div id="app" hidden>
+<header class="top"><div class="brand"><div class="logo">G</div>GymFlow</div><div class="actions"><span id="gymLabel" class="small muted"></span><button class="secondary" onclick="logout()">Log out</button></div></header>
+<main class="wrap">
+<section class="welcome"><div><div class="eyebrow">CLOUD GYM WORKSPACE</div><h1 id="pageTitle">Dashboard</h1><div class="muted small">Your gym data syncs through your secure account.</div></div><button onclick="openMember()">＋ Add member</button></section>
+<section id="dashboard"><div class="stats">
+<div class="card"><div class="stat-label">Active members</div><div class="stat" id="activeCount">0</div><div class="stat-foot">Currently enrolled</div></div>
+<div class="card"><div class="stat-label">Today's attendance</div><div class="stat" id="attendanceCount">0</div><div class="stat-foot">Check-ins today</div></div>
+<div class="card"><div class="stat-label">Collected this month</div><div class="stat" id="revenue">₹0</div><div class="stat-foot">Recorded payments</div></div>
+<div class="card"><div class="stat-label">Expiring soon</div><div class="stat" id="expiringCount">0</div><div class="stat-foot" style="color:var(--amber)">Next 7 days</div></div>
+</div><div class="grid"><div class="card"><div class="section-head"><h2>Recent members</h2><button class="secondary" onclick="tab('members')">View all</button></div><div id="recent" class="list"></div></div><div class="card"><h2>Quick actions</h2><div class="list"><button onclick="openMember()">＋ Register member</button><button class="secondary" onclick="tab('attendance')">✓ Mark attendance</button><button class="secondary" onclick="tab('payments')">₹ Record payment</button></div></div></div><div class="section card"><h2>Memberships needing attention</h2><div id="attention" class="list"></div></div></section>
+<section id="members" hidden><div class="section-head"><h2>Members</h2><button onclick="openMember()">＋ Add member</button></div><input id="search" placeholder="Search name or phone…" oninput="renderMembers()"><div class="card tablewrap" style="margin-top:12px"><table class="table"><thead><tr><th>Name</th><th>Phone</th><th>Plan</th><th>Expiry</th><th>Status</th><th>Actions</th></tr></thead><tbody id="memberRows"></tbody></table></div></section>
+<section id="attendance" hidden><div class="section-head"><h2>Attendance</h2><span id="attDate" class="muted small"></span></div><div class="card"><label>Find member</label><input id="attSearch" placeholder="Search name or phone…" oninput="renderAttSearch()"><div id="attResults" class="list" style="margin-top:12px"></div></div><div class="section card"><h2>Today's check-ins</h2><div id="attToday" class="list"></div></div></section>
+<section id="payments" hidden><div class="section-head"><h2>Payments</h2><button onclick="openPayment()">＋ Record payment</button></div><div class="stats" style="margin-bottom:13px"><div class="card"><div class="stat-label">This month</div><div class="stat" id="payMonth">₹0</div></div><div class="card"><div class="stat-label">All time</div><div class="stat" id="payAll">₹0</div></div></div><div class="card"><div id="payRows" class="list"></div></div></section>
+<section id="settings" hidden><div class="card"><h2>Gym settings</h2><label>Gym name</label><input id="gymName"><button style="margin-top:12px" onclick="saveGym()">Save gym name</button></div><div class="section card"><h2>Cloud data</h2><p class="muted small">Your records are stored in Supabase. Row Level Security restricts access to the gym owned by your signed-in account.</p><button class="secondary" onclick="loadAll()">↻ Refresh cloud data</button></div></section>
+</main>
+<nav class="nav"><button class="active" data-tab="dashboard" onclick="tab('dashboard')"><b>⌂</b>Home</button><button data-tab="members" onclick="tab('members')"><b>♙</b>Members</button><button data-tab="attendance" onclick="tab('attendance')"><b>✓</b>Attendance</button><button data-tab="payments" onclick="tab('payments')"><b>₹</b>Payments</button><button data-tab="settings" onclick="tab('settings')"><b>⚙</b>Settings</button></nav>
+</div>
+<div class="modal" id="memberModal"><div class="sheet"><div class="sheethead"><h2 id="memberTitle">Add member</h2><button class="secondary" onclick="closeModal('memberModal')">✕</button></div><form id="memberForm"><input id="memberId" type="hidden"><div class="formgrid"><div><label>Name *</label><input id="mName" required maxlength="80"></div><div><label>Phone *</label><input id="mPhone" required maxlength="20"></div><div><label>Plan</label><select id="mPlan"><option>Monthly</option><option>Quarterly</option><option>Half-yearly</option><option>Yearly</option></select></div><div><label>Fee (₹)</label><input id="mFee" type="number" min="0" value="999"></div><div><label>Start date</label><input id="mStart" type="date" required></div><div><label>Expiry date</label><input id="mExpiry" type="date" required></div></div><label>Notes</label><input id="mNotes" maxlength="200"><button style="width:100%;margin-top:15px">Save member</button></form></div></div>
+<div class="modal" id="paymentModal"><div class="sheet"><div class="sheethead"><h2>Record payment</h2><button class="secondary" onclick="closeModal('paymentModal')">✕</button></div><form id="paymentForm"><label>Member</label><select id="pMember" required></select><label>Amount (₹)</label><input id="pAmount" type="number" min="0.01" step="0.01" required><label>Method</label><select id="pMethod"><option>Cash</option><option>UPI</option><option>Card</option><option>Bank transfer</option></select><button style="width:100%;margin-top:15px">Save payment</button></form></div></div>
+<div id="toast" class="toast"></div>
+<script src="./config.js"></script>
+<script type="module">
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+const cfg=window.GYMFLOW_CONFIG||{}, $=id=>document.getElementById(id);
+const authGate=$('authGate'),app=$('app'),authMsg=$('authMsg');
+let sb=null,user=null,gym=null,members=[],attendance=[],payments=[];
+const today=()=>new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Kolkata'});
+const addDays=(date,n)=>{let d=new Date(date+'T12:00:00');d.setDate(d.getDate()+n);return d.toLocaleDateString('en-CA')};
+const money=n=>'₹'+Number(n||0).toLocaleString('en-IN',{maximumFractionDigits:2});
+const fmt=d=>d?new Date(d+'T12:00:00').toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'}):'—';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function toast(s){$('toast').textContent=s;$('toast').style.display='block';setTimeout(()=>$('toast').style.display='none',2300)}
+function status(m){let diff=Math.ceil((new Date(m.expiry_date+'T23:59:00+05:30')-new Date())/86400000);return diff<0?'Expired':diff<=7?'Expiring':'Active'}
+function pill(s){return `<span class="pill ${s==='Expired'?'expired':s==='Expiring'?'soon':''}">${s}</span>`}
+function initials(s){return s.split(' ').map(x=>x[0]).slice(0,2).join('').toUpperCase()}
+function showAuth(msg=''){app.hidden=true;authGate.style.display='grid';authMsg.textContent=msg}
+function showApp(){authGate.style.display='none';app.hidden=false}
+function err(e){console.error(e);toast(e.message||'Something went wrong')}
+async function ensureGym(){
+  let {data,error}=await sb.from('gyms').select('*').maybeSingle();if(error)throw error;
+  if(!data){let ins=await sb.from('gyms').insert({owner_id:user.id,name:'My Gym'}).select().single();if(ins.error)throw ins.error;data=ins.data}
+  gym=data;$('gymLabel').textContent=gym.name;
+}
+async function loadAll(){
+  if(!gym)return;
+  const [m,a,p]=await Promise.all([
+    sb.from('members').select('*').eq('gym_id',gym.id).order('created_at',{ascending:false}),
+    sb.from('attendance').select('*').eq('gym_id',gym.id).order('checked_in_at',{ascending:false}).limit(500),
+    sb.from('payments').select('*').eq('gym_id',gym.id).order('paid_at',{ascending:false}).limit(500)
+  ]);
+  if(m.error)throw m.error;if(a.error)throw a.error;if(p.error)throw p.error;
+  members=m.data||[];attendance=a.data||[];payments=p.data||[];
+  renderAll();
+}
+function tab(name){['dashboard','members','attendance','payments','settings'].forEach(x=>$(x).hidden=x!==name);document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===name));$('pageTitle').textContent={dashboard:'Dashboard',members:'Your members',attendance:'Attendance',payments:'Payments',settings:'Settings'}[name];if(name==='members')renderMembers();if(name==='attendance')renderAttendance();if(name==='payments')renderPayments();window.scrollTo(0,0)}
+function renderDashboard(){
+ const active=members.filter(m=>status(m)==='Active').length,day=attendance.filter(a=>a.attendance_date===today()).length,month=today().slice(0,7),rev=payments.filter(p=>p.paid_at.slice(0,7)===month).reduce((s,p)=>s+Number(p.amount),0),soon=members.filter(m=>status(m)==='Expiring').length;
+ $('activeCount').textContent=active;$('attendanceCount').textContent=day;$('revenue').textContent=money(rev);$('expiringCount').textContent=soon;
+ $('recent').innerHTML=members.slice(0,5).map(m=>`<div class="item"><div class="person"><div class="avatar">${initials(m.name)}</div><div><strong>${esc(m.name)}</strong><div class="muted small">${esc(m.plan)} · ${fmt(m.expiry_date)}</div></div></div>${pill(status(m))}</div>`).join('')||'<div class="empty">No members yet.</div>';
+ $('attention').innerHTML=members.filter(m=>status(m)!=='Active').map(m=>`<div class="item"><div><strong>${esc(m.name)}</strong><div class="muted small">${fmt(m.expiry_date)}</div></div>${pill(status(m))}</div>`).join('')||'<div class="empty">No memberships need attention.</div>';
+}
+function renderMembers(){let q=($('search').value||'').toLowerCase();$('memberRows').innerHTML=members.filter(m=>(m.name+' '+m.phone).toLowerCase().includes(q)).map(m=>`<tr><td><strong>${esc(m.name)}</strong></td><td>${esc(m.phone)}</td><td>${esc(m.plan)}</td><td>${fmt(m.expiry_date)}</td><td>${pill(status(m))}</td><td><button class="secondary" onclick="editMember('${m.id}')">Edit</button> <button class="danger" onclick="deleteMember('${m.id}')">×</button></td></tr>`).join('')||'<tr><td colspan="6" class="empty">No members found.</td></tr>'}
+function openMember(){ $('memberForm').reset();$('memberId').value='';$('memberTitle').textContent='Add member';$('mStart').value=today();$('mExpiry').value=addDays(today(),30);$('memberModal').classList.add('show')}
+window.editMember=id=>{let m=members.find(x=>x.id===id);if(!m)return;openMember();$('memberTitle').textContent='Edit member';$('memberId').value=id;$('mName').value=m.name;$('mPhone').value=m.phone;$('mPlan').value=m.plan;$('mFee').value=m.fee;$('mStart').value=m.start_date;$('mExpiry').value=m.expiry_date;$('mNotes').value=m.notes||''};
+window.openMember=openMember;
+$('mPlan').onchange=()=>{$('mExpiry').value=addDays($('mStart').value||today(),({Monthly:30,Quarterly:90,'Half-yearly':180,Yearly:365})[$('mPlan').value])};
+$('mStart').onchange=()=>{$('mExpiry').value=addDays($('mStart').value,({Monthly:30,Quarterly:90,'Half-yearly':180,Yearly:365})[$('mPlan').value])};
+$('memberForm').onsubmit=async e=>{e.preventDefault();let id=$('memberId').value,payload={gym_id:gym.id,name:$('mName').value.trim(),phone:$('mPhone').value.trim(),plan:$('mPlan').value,fee:Number($('mFee').value),start_date:$('mStart').value,expiry_date:$('mExpiry').value,notes:$('mNotes').value.trim()};if(payload.expiry_date<payload.start_date){toast('Expiry must be after start date');return}let q=id?sb.from('members').update(payload).eq('id',id).eq('gym_id',gym.id):sb.from('members').insert(payload);let {error}=await q;if(error){err(error);return}closeModal('memberModal');await loadAll();toast(id?'Member updated':'Member added')};
+window.deleteMember=async id=>{if(!confirm('Delete this member and their attendance/payment records?'))return;let {error}=await sb.from('members').delete().eq('id',id).eq('gym_id',gym.id);if(error){err(error);return}await loadAll();toast('Member deleted')};
+function renderAttendance(){ $('attDate').textContent=fmt(today());$('attToday').innerHTML=attendance.filter(a=>a.attendance_date===today()).map(a=>{let m=members.find(x=>x.id===a.member_id);return `<div class="item"><strong>${esc(m?.name||'Member')}</strong><span class="pill">Checked in · ${new Date(a.checked_in_at).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})}</span></div>`}).join('')||'<div class="empty">No check-ins today.</div>';renderAttSearch()}
+function renderAttSearch(){let q=($('attSearch').value||'').toLowerCase();$('attResults').innerHTML=members.filter(m=>(m.name+' '+m.phone).toLowerCase().includes(q)).slice(0,10).map(m=>`<div class="item"><div><strong>${esc(m.name)}</strong><div class="muted small">${esc(m.phone)} · ${status(m)}</div></div><button ${status(m)==='Expired'?'disabled':''} onclick="checkIn('${m.id}')">Check in</button></div>`).join('')||'<div class="empty">No members found.</div>'}
+window.checkIn=async id=>{let m=members.find(x=>x.id===id);if(!m||status(m)==='Expired'){toast('Membership expired');return}let {error}=await sb.from('attendance').insert({gym_id:gym.id,member_id:id});if(error){toast(error.code==='23505'?'Already checked in today':error.message);return}await loadAll();renderAttendance();toast('Attendance marked')};
+function renderPayments(){let month=today().slice(0,7);$('payMonth').textContent=money(payments.filter(p=>p.paid_at.slice(0,7)===month).reduce((s,p)=>s+Number(p.amount),0));$('payAll').textContent=money(payments.reduce((s,p)=>s+Number(p.amount),0));$('payRows').innerHTML=payments.map(p=>{let m=members.find(x=>x.id===p.member_id);return `<div class="item"><div><strong>${esc(m?.name||'Member')}</strong><div class="muted small">${fmt(p.paid_at.slice(0,10))} · ${esc(p.method)}</div></div><strong>${money(p.amount)}</strong></div>`}).join('')||'<div class="empty">No payments recorded.</div>'}
+function openPayment(){if(!members.length){toast('Add a member first');return}$('pMember').innerHTML=members.map(m=>`<option value="${m.id}">${esc(m.name)}</option>`).join('');$('pAmount').value=members[0].fee;$('paymentModal').classList.add('show')}
+window.openPayment=openPayment;
+$('paymentForm').onsubmit=async e=>{e.preventDefault();let {error}=await sb.from('payments').insert({gym_id:gym.id,member_id:$('pMember').value,amount:Number($('pAmount').value),method:$('pMethod').value});if(error){err(error);return}closeModal('paymentModal');await loadAll();toast('Payment recorded')};
+async function saveGym(){let name=$('gymName').value.trim();if(!name)return;let {error}=await sb.from('gyms').update({name}).eq('id',gym.id);if(error){err(error);return}gym.name=name;$('gymLabel').textContent=name;toast('Gym name updated')}
+window.saveGym=saveGym;
+function renderAll(){renderDashboard();renderMembers();renderAttendance();renderPayments();$('gymName').value=gym.name}
+function closeModal(id){$(id).classList.remove('show')}window.closeModal=closeModal;
+window.tab=tab;window.renderMembers=renderMembers;window.renderAttSearch=renderAttSearch;
+window.loadAll=async()=>{try{await loadAll();toast('Cloud data refreshed')}catch(e){err(e)}};
+window.logout=async()=>{await sb.auth.signOut()};
+async function boot(session){
+ if(!session){user=null;gym=null;showAuth();return}
+ user=session.user;
+ try{await ensureGym();await loadAll();showApp()}catch(e){console.error(e);showAuth('Database setup incomplete: '+e.message+'. Run supabase_schema.sql in the Supabase SQL Editor.')}
+}
+if(!cfg.url||!cfg.anonKey||cfg.url.includes('YOUR_')||cfg.anonKey.includes('YOUR_')){showAuth('Add your Supabase URL and anon/public key to config.js.')}
+else{
+ sb=createClient(cfg.url,cfg.anonKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+ const {data:{session}}=await sb.auth.getSession();await boot(session);
+ sb.auth.onAuthStateChange((_event,session)=>{boot(session)});
+}
+$('loginForm').onsubmit=async e=>{e.preventDefault();$('loginBtn').disabled=true;$('authMsg').textContent='Signing in…';let {error}=await sb.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});$('loginBtn').disabled=false;$('authMsg').textContent=error?error.message:''};
+</script></body></html>
