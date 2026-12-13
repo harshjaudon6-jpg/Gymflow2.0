@@ -1,34 +1,22 @@
-# GymFlow v1.2 — Cloud database setup
+# GymFlow v1.3 setup
 
-## Before you start
-Use the same Supabase project and owner login from v1.1. This release moves member, attendance and payment records to Supabase. It creates one gym per authenticated owner account.
+This release builds on your working v1.2 Supabase project. It adds gym profile details, printable payment receipts, CSV exports, and extra dashboard metrics. Existing member edit/delete, expiry status, attendance and payments remain.
 
-## Step 1 — Run the database schema
-1. Open https://supabase.com/dashboard and select your GymFlow project.
-2. Open SQL Editor → New query.
-3. Open `supabase_schema.sql` from this package.
-4. Copy the complete SQL into the SQL Editor and click Run.
-5. Confirm the tables `gyms`, `members`, `attendance`, and `payments` exist.
+## Upgrade your existing Supabase database
+1. Open Supabase Dashboard → SQL Editor → New query.
+2. Open `upgrade_v1_3.sql`, copy all its SQL, and click Run.
+3. This adds only three optional columns to `gyms`: phone, address and logo_url. It does not delete existing data.
 
-The SQL enables Row Level Security and policies that scope records to the signed-in gym owner. It also uses a composite foreign key to prevent an attendance/payment row from referencing a member belonging to another gym.
+## Configure and deploy
+1. Copy your already-working `config.js` from v1.2 into this folder. Do not share its contents publicly; never use a service_role/secret key.
+2. Upload all files in this folder to the same HTTPS hosting location, replacing the old app files.
+3. Open the website, sign in with your existing Supabase owner account, and check the dashboard.
 
-## Step 2 — Reuse your existing config
-Copy your already configured v1.1 `config.js` into this folder, replacing the placeholder file. Keep the Project URL and anon/public key. Do not use a service_role key or database password.
+## Test the new features
+- Settings → Gym profile: save gym name, phone and address.
+- Payments: use Receipt on a payment, then Print / Save as PDF.
+- Settings → Export data: download members and payments CSV files.
+- Confirm existing members and records are still present.
 
-## Step 3 — Deploy
-Upload all files in this folder to your HTTPS static hosting location, replacing the v1.1 files. Then open the site, sign in using your existing owner account, and set your gym name in Settings.
-
-## Step 4 — Test before real data
-- Add a test member.
-- Refresh the page; the member should still appear.
-- Record a test payment and attendance.
-- Sign out and sign back in.
-- If possible, create a second test owner in Supabase Auth and verify they cannot see the first owner's gym or records.
-
-## Security notes
-- Never expose the service_role key.
-- Do not disable RLS.
-- Keep Supabase Auth email/password enabled.
-- The owner is provisioned automatically with one gym on first sign-in.
-- This MVP uses client-side Supabase access protected by RLS. Have the policies independently reviewed and test cross-tenant access before commercial use.
-- This version does not yet include staff roles, subscriptions/billing, automated backups configuration, audit trails, WhatsApp, or payment gateway integration.
+## Important limitations
+This is still an MVP, not production-ready commercial software. Receipts are browser-generated print pages, not tax invoices; no GST calculation, sequential legally compliant invoice numbering, staff roles, subscription billing, automated backup configuration, audit trail or payment gateway is included. Logo URL must be publicly viewable over HTTPS. Validate tenant isolation with a second test owner before using real customer data.
